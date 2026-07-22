@@ -55,3 +55,14 @@ export const authorize = (...allowedRoles: string[]) => {
     next();
   };
 };
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        userId: number;
+        role: string;
+      };
+    }
+  }
+}
