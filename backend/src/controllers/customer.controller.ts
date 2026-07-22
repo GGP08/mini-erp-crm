@@ -194,3 +194,39 @@ export const updateCustomer = async (
     });
   }
 };
+
+
+
+export const deleteCustomer = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = Number(req.params.id);
+
+    const customer = await prisma.customer.findUnique({
+      where: { id }
+    });
+
+    if (!customer) {
+      return res.status(404).json({
+        message: "Customer not found"
+      });
+    }
+
+    await prisma.customer.delete({
+      where: { id }
+    });
+
+    res.status(200).json({
+      message: "Customer deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("DELETE CUSTOMER ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to delete customer"
+    });
+  }
+};

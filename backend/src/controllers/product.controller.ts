@@ -178,3 +178,58 @@ export const updateProduct = async (
     });
   }
 };
+
+
+export const deleteProduct = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({
+        message: "Invalid product ID"
+      });
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id }
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found"
+      });
+    }
+
+    const stockMovementCount =
+      await prisma.stockMovement.count({
+        where: {
+          productId: id
+        }
+      });
+
+    if (stockMovementCount > 0) {
+      return res.status(409).json({
+        message:
+          "Cannot delete this product because stock movement history exists"
+      });
+    }
+
+    await prisma.product.delete({
+      where: { id }
+    });
+
+    res.status(200).json({
+      message: "Product deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("DELETE PRODUCT ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to delete product"
+    });
+  }
+};
