@@ -38,8 +38,8 @@ function App() {
   };
 
   if (loggedIn) {
-    return <Dashboard />;
-  }
+  return <Dashboard />;
+}
 
   return (
     <div className="login-page">

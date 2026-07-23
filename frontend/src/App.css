@@ -787,3 +787,254 @@ button {
 .secondary-button:hover {
   background: #f8fafc;
 }
+
+
+
+/* ================= CUSTOMER DETAILS ================= */
+
+.customer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.customer-details-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.customer-details-avatar {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.customer-details-header h2 {
+  color: #172b4d;
+  margin-bottom: 5px;
+}
+
+.customer-details-header p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.customer-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.detail-item {
+  background: #f8fafc;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.detail-item label {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.detail-item strong {
+  color: #172b4d;
+  font-size: 14px;
+}
+
+.detail-full {
+  grid-column: 1 / -1;
+}
+
+.followup-section {
+  margin-top: 10px;
+}
+
+.followup-section h3 {
+  margin-bottom: 12px;
+  color: #172b4d;
+}
+
+.followup-item {
+  padding: 12px;
+  background: #f8fafc;
+  border-left: 3px solid #2563eb;
+  margin-bottom: 8px;
+  border-radius: 5px;
+}
+
+.followup-item p {
+  color: #374151;
+  font-size: 14px;
+}
+
+.followup-item small {
+  display: block;
+  margin-top: 5px;
+  color: #94a3b8;
+}
+
+/* Customer details action button */
+
+.icon-button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.icon-button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* Responsive customer details */
+
+@media (max-width: 600px) {
+  .customer-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-full {
+    grid-column: auto;
+  }
+}
+
+
+/* ================= CUSTOMER ACTIONS ================= */
+
+.actions-cell {
+  position: relative;
+}
+
+.actions-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actions-button:hover {
+  background: #f1f5f9;
+}
+
+.actions-menu {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  width: 160px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+  padding: 5px;
+}
+
+.actions-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  color: #374151;
+  font-size: 13px;
+  text-align: left;
+}
+
+.actions-menu button:hover {
+  background: #f1f5f9;
+}
+
+.actions-menu .delete-action {
+  color: #dc2626;
+}
+
+.actions-menu .delete-action:hover {
+  background: #fee2e2;
+}
+
+
+.actions-cell {
+  position: relative;
+  text-align: center;
+}
+
+.actions-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #172b4d;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.actions-button:hover {
+  background: #f1f5f9;
+}
+
+.actions-menu {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  width: 160px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  padding: 6px;
+}
+
+.actions-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: none;
+  background: white;
+  color: #374151;
+  text-align: left;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.actions-menu button:hover {
+  background: #f1f5f9;
+}
+
+.actions-menu .delete-action {
+  color: #dc2626;
+}
+
+.actions-menu .delete-action:hover {
+  background: #fee2e2;
+}

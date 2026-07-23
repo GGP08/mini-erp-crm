@@ -3,28 +3,49 @@ import api from "./api";
 
 type ChallansProps = {
   onBack: () => void;
+  userRole: string;
 };
 
-function Challans({ onBack }: ChallansProps) {
+function Challans({ onBack, userRole }: ChallansProps) {
   const [customers, setCustomers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [challans, setChallans] = useState<any[]>([]);
 
   const [customerId, setCustomerId] = useState("");
   const [selectedItems, setSelectedItems] = useState<any[]>([]);
-
-  const [selectedProductId, setSelectedProductId] =
-    useState("");
-
+  const [selectedProductId, setSelectedProductId] = useState("");
   const [quantity, setQuantity] = useState("");
 
   const [loading, setLoading] = useState(false);
 
+  // SEARCH AND FILTER
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
+  // PAGINATION
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const limit = 10;
+
+  // ROLE PERMISSIONS
+  const canCreate =
+    userRole === "ADMIN" ||
+    userRole === "SALES";
+
+  const canConfirm =
+    userRole === "ADMIN" ||
+    userRole === "SALES" ||
+    userRole === "WAREHOUSE";
+
   useEffect(() => {
     loadCustomers();
     loadProducts();
-    loadChallans();
   }, []);
+
+  useEffect(() => {
+    loadChallans();
+  }, [currentPage, search, statusFilter]);
 
   const loadCustomers = async () => {
     try {
@@ -61,11 +82,23 @@ function Challans({ onBack }: ChallansProps) {
   const loadChallans = async () => {
     try {
       const response = await api.get(
-        "/challans"
+        "/challans",
+        {
+          params: {
+            page: currentPage,
+            limit: limit,
+            search: search || undefined,
+            status: statusFilter || undefined,
+          },
+        }
       );
 
       setChallans(
         response.data.challans
+      );
+
+      setTotalPages(
+        response.data.totalPages || 1
       );
 
     } catch (error) {
@@ -107,6 +140,39 @@ function Challans({ onBack }: ChallansProps) {
       );
     }
   };
+
+
+  const cancelChallan = async (
+    challanId: number
+  ) => {
+    const confirm =
+      window.confirm(
+        "Cancel this challan?"
+      );
+
+    if (!confirm) {
+      return;
+    }
+
+    try {
+      await api.patch(
+        `/challans/${challanId}/cancel`
+      );
+
+      alert(
+        "Challan cancelled successfully"
+      );
+
+      loadChallans();
+
+    } catch (error: any) {
+      alert(
+        error.response?.data?.message ||
+        "Failed to cancel challan"
+      );
+    }
+  };
+
 
   const addItem = () => {
     if (
@@ -240,6 +306,7 @@ function Challans({ onBack }: ChallansProps) {
       setCustomerId("");
       setSelectedItems([]);
 
+      setCurrentPage(1);
       loadChallans();
 
     } catch (error: any) {
@@ -292,113 +359,64 @@ function Challans({ onBack }: ChallansProps) {
 
       {/* CREATE CHALLAN */}
 
-      <div className="dashboard-panel">
+      {canCreate && (
 
-        <div className="panel-header">
+        <div className="dashboard-panel">
 
-          <div>
+          <div className="panel-header">
 
-            <h3>
-              Create New Challan
-            </h3>
+            <div>
 
-            <p>
-              Select a customer and add products
-            </p>
+              <h3>
+                Create New Challan
+              </h3>
 
-          </div>
+              <p>
+                Select a customer and add products
+              </p>
 
-        </div>
-
-        <form
-          onSubmit={createChallan}
-          className="challan-form"
-        >
-
-          {/* CUSTOMER */}
-
-          <div className="form-group">
-
-            <label>
-              Customer *
-            </label>
-
-            <select
-              value={customerId}
-              onChange={(e) =>
-                setCustomerId(
-                  e.target.value
-                )
-              }
-              required
-            >
-
-              <option value="">
-                Select customer
-              </option>
-
-              {customers.map(
-                (customer) => (
-
-                  <option
-                    key={customer.id}
-                    value={customer.id}
-                  >
-
-                    {customer.name}
-                    {" - "}
-                    {customer.businessName}
-
-                  </option>
-
-                )
-              )}
-
-            </select>
+            </div>
 
           </div>
 
-          {/* PRODUCT ADD ROW */}
+          <form
+            onSubmit={createChallan}
+            className="challan-form"
+          >
 
-          <div className="product-add-row">
+            {/* CUSTOMER */}
 
             <div className="form-group">
 
               <label>
-                Product
+                Customer *
               </label>
 
               <select
-                value={
-                  selectedProductId
-                }
+                value={customerId}
                 onChange={(e) =>
-                  setSelectedProductId(
+                  setCustomerId(
                     e.target.value
                   )
                 }
+                required
               >
 
                 <option value="">
-                  Select product
+                  Select customer
                 </option>
 
-                {products.map(
-                  (product) => (
+                {customers.map(
+                  (customer) => (
 
                     <option
-                      key={product.id}
-                      value={product.id}
+                      key={customer.id}
+                      value={customer.id}
                     >
 
-                      {product.name}
+                      {customer.name}
                       {" - "}
-                      {product.sku}
-                      {" "}
-                      (Stock:
-                      {" "}
-                      {product.currentStock}
-                      )
+                      {customer.businessName}
 
                     </option>
 
@@ -409,161 +427,214 @@ function Challans({ onBack }: ChallansProps) {
 
             </div>
 
-            <div className="form-group">
+            {/* PRODUCT ADD ROW */}
 
-              <label>
-                Quantity
-              </label>
+            <div className="product-add-row">
 
-              <input
-                type="number"
-                min="1"
-                value={quantity}
-                onChange={(e) =>
-                  setQuantity(
-                    e.target.value
-                  )
-                }
-              />
+              <div className="form-group">
 
-            </div>
+                <label>
+                  Product
+                </label>
 
-            <button
-              type="button"
-              className="secondary-button add-item-button"
-              onClick={addItem}
-            >
+                <select
+                  value={
+                    selectedProductId
+                  }
+                  onChange={(e) =>
+                    setSelectedProductId(
+                      e.target.value
+                    )
+                  }
+                >
 
-              + Add Item
+                  <option value="">
+                    Select product
+                  </option>
 
-            </button>
+                  {products.map(
+                    (product) => (
 
-          </div>
-
-          {/* SELECTED ITEMS */}
-
-          {selectedItems.length >
-            0 && (
-
-            <div className="challan-items">
-
-              <h3>
-                Selected Items
-              </h3>
-
-              <table className="data-table">
-
-                <thead>
-
-                  <tr>
-
-                    <th>
-                      Product
-                    </th>
-
-                    <th>
-                      SKU
-                    </th>
-
-                    <th>
-                      Quantity
-                    </th>
-
-                    <th>
-                      Action
-                    </th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody>
-
-                  {selectedItems.map(
-                    (item) => (
-
-                      <tr
-                        key={
-                          item.productId
-                        }
+                      <option
+                        key={product.id}
+                        value={product.id}
                       >
 
-                        <td>
-                          {item.productName}
-                        </td>
+                        {product.name}
+                        {" - "}
+                        {product.sku}
+                        {" "}
+                        (Stock:
+                        {" "}
+                        {product.currentStock}
+                        )
 
-                        <td>
-                          {item.sku}
-                        </td>
-
-                        <td>
-                          {item.quantity}
-                        </td>
-
-                        <td>
-
-                          <button
-                            type="button"
-                            className="action-button delete"
-                            onClick={() =>
-                              removeItem(
-                                item.productId
-                              )
-                            }
-                          >
-
-                            Remove
-
-                          </button>
-
-                        </td>
-
-                      </tr>
+                      </option>
 
                     )
                   )}
 
-                </tbody>
-
-              </table>
-
-              <div className="challan-total">
-
-                <strong>
-
-                  Total Quantity:
-                  {" "}
-                  {totalQuantity}
-
-                </strong>
+                </select>
 
               </div>
 
+              <div className="form-group">
+
+                <label>
+                  Quantity
+                </label>
+
+                <input
+                  type="number"
+                  min="1"
+                  value={quantity}
+                  onChange={(e) =>
+                    setQuantity(
+                      e.target.value
+                    )
+                  }
+                />
+
+              </div>
+
+              <button
+                type="button"
+                className="secondary-button add-item-button"
+                onClick={addItem}
+              >
+
+                + Add Item
+
+              </button>
+
             </div>
 
-          )}
+            {/* SELECTED ITEMS */}
 
-          {/* CREATE BUTTON */}
+            {selectedItems.length >
+              0 && (
 
-          <div className="form-actions">
+                <div className="challan-items">
 
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={loading}
-            >
+                  <h3>
+                    Selected Items
+                  </h3>
 
-              {loading
-                ? "Creating..."
-                : "Create Challan"}
+                  <table className="data-table">
 
-            </button>
+                    <thead>
 
-          </div>
+                      <tr>
 
-        </form>
+                        <th>
+                          Product
+                        </th>
 
-      </div>
+                        <th>
+                          SKU
+                        </th>
+
+                        <th>
+                          Quantity
+                        </th>
+
+                        <th>
+                          Action
+                        </th>
+
+                      </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                      {selectedItems.map(
+                        (item) => (
+
+                          <tr
+                            key={
+                              item.productId
+                            }
+                          >
+
+                            <td>
+                              {item.productName}
+                            </td>
+
+                            <td>
+                              {item.sku}
+                            </td>
+
+                            <td>
+                              {item.quantity}
+                            </td>
+
+                            <td>
+
+                              <button
+                                type="button"
+                                className="action-button delete"
+                                onClick={() =>
+                                  removeItem(
+                                    item.productId
+                                  )
+                                }
+                              >
+
+                                Remove
+
+                              </button>
+
+                            </td>
+
+                          </tr>
+
+                        )
+                      )}
+
+                    </tbody>
+
+                  </table>
+
+                  <div className="challan-total">
+
+                    <strong>
+
+                      Total Quantity:
+                      {" "}
+                      {totalQuantity}
+
+                    </strong>
+
+                  </div>
+
+                </div>
+
+              )}
+
+            {/* CREATE BUTTON */}
+
+            <div className="form-actions">
+
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={loading}
+              >
+
+                {loading
+                  ? "Creating..."
+                  : "Create Challan"}
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+      )}
 
       {/* CHALLAN HISTORY */}
 
@@ -582,6 +653,52 @@ function Challans({ onBack }: ChallansProps) {
             </p>
 
           </div>
+
+        </div>
+
+        {/* SEARCH AND FILTER */}
+
+        <div className="filter-bar">
+
+          <input
+            className="search-input"
+            type="text"
+            placeholder="Search challan or customer..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(
+                e.target.value
+              );
+
+              setCurrentPage(1);
+            }}
+          >
+
+            <option value="">
+              All Statuses
+            </option>
+
+            <option value="DRAFT">
+              Draft
+            </option>
+
+            <option value="CONFIRMED">
+              Confirmed
+            </option>
+
+            <option value="CANCELLED">
+              Cancelled
+            </option>
+
+          </select>
 
         </div>
 
@@ -688,9 +805,12 @@ function Challans({ onBack }: ChallansProps) {
                       <span
                         className={
                           challan.status ===
-                          "CONFIRMED"
+                            "CONFIRMED"
                             ? "badge badge-in"
-                            : "badge badge-pending"
+                            : challan.status ===
+                              "CANCELLED"
+                              ? "badge badge-out"
+                              : "badge badge-pending"
                         }
                       >
 
@@ -705,31 +825,60 @@ function Challans({ onBack }: ChallansProps) {
                     <td>
 
                       {challan.status ===
-                        "DRAFT" && (
+                        "DRAFT" &&
+                        canConfirm && (
 
-                        <button
-                          className="action-button edit"
-                          onClick={() =>
-                            confirmChallan(
-                              challan.id
-                            )
-                          }
-                        >
+                          <button
+                            className="action-button edit"
+                            onClick={() =>
+                              confirmChallan(
+                                challan.id
+                              )
+                            }
+                          >
 
-                          Confirm
+                            Confirm
 
-                        </button>
+                          </button>
 
-                      )}
+                        )}
+
+                      {challan.status ===
+                        "DRAFT" &&
+                        canCreate && (
+
+                          <button
+                            className="action-button delete"
+                            onClick={() =>
+                              cancelChallan(
+                                challan.id
+                              )
+                            }
+                          >
+
+                            Cancel
+
+                          </button>
+
+                        )}
 
                       {challan.status ===
                         "CONFIRMED" && (
 
-                        <span>
-                          Completed
-                        </span>
+                          <span>
+                            Completed
+                          </span>
 
-                      )}
+                        )}
+
+                      {challan.status ===
+                        "CANCELLED" && (
+
+                          <span>
+                            Cancelled
+                          </span>
+
+                        )}
 
                     </td>
 
@@ -745,13 +894,59 @@ function Challans({ onBack }: ChallansProps) {
           {challans.length ===
             0 && (
 
-            <div className="empty-state">
+              <div className="empty-state">
 
-              No challans found
+                No challans found
 
-            </div>
+              </div>
 
-          )}
+            )}
+
+        </div>
+
+        {/* PAGINATION */}
+
+        <div className="pagination">
+
+          <button
+            className="secondary-button"
+            disabled={
+              currentPage === 1
+            }
+            onClick={() =>
+              setCurrentPage(
+                currentPage - 1
+              )
+            }
+          >
+
+            Previous
+
+          </button>
+
+          <span>
+
+            Page {currentPage} of{" "}
+            {totalPages}
+
+          </span>
+
+          <button
+            className="secondary-button"
+            disabled={
+              currentPage ===
+              totalPages
+            }
+            onClick={() =>
+              setCurrentPage(
+                currentPage + 1
+              )
+            }
+          >
+
+            Next
+
+          </button>
 
         </div>
 

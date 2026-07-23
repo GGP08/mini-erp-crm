@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  LayoutDashboard,
   Users,
   Package,
-  Warehouse,
-  FileText,
   Phone,
-  LogOut,
   ArrowDownToLine,
   ArrowUpFromLine,
   ClipboardList,
@@ -22,6 +18,7 @@ import Sidebar from "./Sidebar";
 type CustomersProps = {
   onBack: () => void;
 };
+
 
 // function Customers({ onBack }: CustomersProps) {
 //   return (
@@ -579,6 +576,7 @@ function Dashboard() {
       activePage={activePage}
       setActivePage={setActivePage}
       logout={logout}
+      role={user.role}
       />
 
       <main className="main-area">
@@ -604,6 +602,7 @@ function Dashboard() {
       activePage={activePage}
       setActivePage={setActivePage}
       logout={logout}
+      role={user.role}
       />
 
       <main className="main-area">
@@ -625,6 +624,7 @@ if (activePage === "inventory") {
       activePage={activePage}
       setActivePage={setActivePage}
       logout={logout}
+      role={user.role}
       />
 
       <main className="main-area">
@@ -651,6 +651,7 @@ if (activePage === "challans") {
       activePage={activePage}
       setActivePage={setActivePage}
       logout={logout}
+      role={user.role}
       />
 
       <main className="main-area">
@@ -659,6 +660,7 @@ if (activePage === "challans") {
           onBack={() =>
             setActivePage("dashboard")
           }
+          userRole={user.role}
         />
 
       </main>
@@ -675,6 +677,7 @@ if (activePage === "followups") {
       activePage={activePage}
       setActivePage={setActivePage}
       logout={logout}
+      role={user.role}
       />
 
       <main className="main-area">
@@ -700,7 +703,7 @@ if (activePage === "followups") {
     <div className="app-layout">
 
       {/* SIDEBAR */}
-      <aside className="sidebar">
+      {/* { <aside className="sidebar">
 
         <div className="sidebar-logo">
           MINI ERP
@@ -816,7 +819,14 @@ if (activePage === "followups") {
 
         </div>
 
-      </aside>
+      </aside> } */}
+
+      <Sidebar
+      activePage={activePage}
+      setActivePage={setActivePage}
+      logout={logout}
+      role={user.role}
+      />
 
       {/* MAIN AREA */}
       <main className="main-area">

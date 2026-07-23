@@ -144,7 +144,7 @@ export const createCustomer = async (
         status,
         followUpDate: followUpDate
           ? new Date(followUpDate)
-          : null,
+          : new Date(),
         notes,
         createdById: req.user!.userId
       }
