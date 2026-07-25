@@ -79,9 +79,9 @@ The application includes the following demo users:
 | Role      | Email                                         | Password    |
 | --------- | --------------------------------------------- | ----------- |
 | Admin     | [admin@erp.com](mailto:admin@erp.com)         | Password123 |
-| Sales     | [sales@erp.com](mailto:sales@example.com)         | Password123 |
-| Warehouse | [warehouse@erp.com](mailto:warehouse@example.com) | Password123 |
-| Accounts  | [accounts@erp.com](mailto:accounts@example.com)   | Password123 |
+| Sales     | [sales@example.com](mailto:sales@example.com)         | Password123 |
+| Warehouse | [warehouse@example.com](mailto:warehouse@example.com) | Password123 |
+| Accounts  | [accounts@example.com](mailto:accounts@example.com)   | Password123 |
 
 ---
 
